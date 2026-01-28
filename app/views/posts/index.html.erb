@@ -1,0 +1,57 @@
+<h1>All Posts</h1>
+
+<% if user_signed_in? %>
+  <p>
+    Logged in as <strong><%= current_user.email %></strong> |
+    <%= link_to "Logout", destroy_user_session_path, data: { turbo_method: :delete, confirm: "Are you sure you want to logout?" } %>
+  </p>
+
+  <%= form_with(model: Post.new, url: posts_path, local: true) do |f| %>
+    <p>
+      <%= f.text_area :content, placeholder: "What's on your mind?" %>
+    </p>
+    <p>
+      <%= f.submit "Create Post" %>
+    </p>
+  <% end %>
+<% else %>
+  <p>Please <%= link_to "login", new_user_session_path %> to post.</p>
+<% end %>
+
+<hr>
+
+<% @posts.each do |post| %>
+  <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+    <p><strong><%= post.user.email %>:</strong> <%= post.content %></p>
+    <p>Likes: <%= post.likes.count %></p>
+
+    <% if user_signed_in? %>
+      <% liked = post.likes.exists?(user_id: current_user.id) %>
+      <% if liked %>
+        <%= button_to "Unlike", post_like_path(post, post.likes.find_by(user_id: current_user.id)), method: :delete %>
+      <% else %>
+        <%= button_to "Like", post_likes_path(post), method: :post %>
+      <% end %>
+    <% end %>
+
+    <h4>Comments:</h4>
+    <ul>
+      <% post.comments.each do |comment| %>
+        <li><strong><%= comment.user.email %>:</strong> <%= comment.content %>
+          <% if user_signed_in? && comment.user == current_user %>
+            <%= button_to "Delete", post_comment_path(post, comment), method: :delete %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if user_signed_in? %>
+      <%= form_with(model: [post, Comment.new], url: post_comments_path(post), local: true) do |f| %>
+        <p>
+          <%= f.text_field :content, placeholder: "Add a comment..." %>
+          <%= f.submit "Comment" %>
+        </p>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
