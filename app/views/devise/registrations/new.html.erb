@@ -1,5 +1,12 @@
 <h2>Sign up</h2>
 
+<div class="omniauth-buttons" style="margin-bottom: 20px;">
+  <%= link_to "Sign up with Google", user_google_oauth2_omniauth_authorize_path, class: "btn btn-google" %>
+  <%= link_to "Sign up with GitHub", user_github_omniauth_authorize_path, class: "btn btn-github" %>
+</div>
+
+<div style="text-align: center; margin: 20px 0; color: #666;">or</div>
+
 <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
   <%= render "devise/shared/error_messages", resource: resource %>
 

@@ -1,10 +1,6 @@
-<h1>All Posts</h1>
+<h1>Posts Feed</h1>
 
 <% if user_signed_in? %>
-  <p>
-    Logged in as <strong><%= current_user.email %></strong> |
-    <%= link_to "Logout", destroy_user_session_path, data: { turbo_method: :delete, confirm: "Are you sure you want to logout?" } %>
-  </p>
 
   <%= form_with(model: Post.new, url: posts_path, local: true) do |f| %>
     <p>
@@ -21,9 +17,22 @@
 <hr>
 
 <% @posts.each do |post| %>
-  <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
-    <p><strong><%= post.user.email %>:</strong> <%= post.content %></p>
-    <p>Likes: <%= post.likes.count %></p>
+  <div class="post" style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px;">
+    <div class="post-header" style="display: flex; align-items: center; margin-bottom: 10px;">
+      <%= gravatar_image_tag(post.user.email, size: 40, default: 'identicon', style: 'margin-right: 10px;') %>
+      <div>
+        <strong><%= link_to (post.user.name || post.user.email), user_path(post.user) %></strong>
+        <br>
+        <small><%= post.created_at.strftime("%B %d, %Y at %I:%M %p") %></small>
+      </div>
+    </div>
+    <div class="post-content" style="margin-bottom: 10px;">
+      <p><%= post.content %></p>
+    </div>
+    <div class="post-stats" style="margin-bottom: 10px;">
+      <span><%= post.likes.count %> likes</span> |
+      <span><%= post.comments.count %> comments</span>
+    </div>
 
     <% if user_signed_in? %>
       <% liked = post.likes.exists?(user_id: current_user.id) %>
@@ -34,16 +43,28 @@
       <% end %>
     <% end %>
 
-    <h4>Comments:</h4>
-    <ul>
-      <% post.comments.each do |comment| %>
-        <li><strong><%= comment.user.email %>:</strong> <%= comment.content %>
-          <% if user_signed_in? && comment.user == current_user %>
-            <%= button_to "Delete", post_comment_path(post, comment), method: :delete %>
-          <% end %>
-        </li>
+    <div class="comments-section">
+      <h4>Comments:</h4>
+      <% if post.comments.any? %>
+        <% post.comments.each do |comment| %>
+          <div class="comment" style="border-left: 2px solid #eee; padding-left: 10px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; margin-bottom: 5px;">
+              <%= gravatar_image_tag(comment.user.email, size: 24, default: 'identicon', style: 'margin-right: 8px;') %>
+              <strong><%= link_to (comment.user.name || comment.user.email), user_path(comment.user) %></strong>
+              <small style="margin-left: 10px;"><%= comment.created_at.strftime("%b %d") %></small>
+            </div>
+            <p style="margin: 0;"><%= comment.content %></p>
+            <% if user_signed_in? && comment.user == current_user %>
+              <div style="margin-top: 5px;">
+                <%= button_to "Delete", post_comment_path(post, comment), method: :delete, class: "btn btn-sm btn-danger" %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <p style="color: #666; font-style: italic;">No comments yet.</p>
       <% end %>
-    </ul>
+    </div>
 
     <% if user_signed_in? %>
       <%= form_with(model: [post, Comment.new], url: post_comments_path(post), local: true) do |f| %>

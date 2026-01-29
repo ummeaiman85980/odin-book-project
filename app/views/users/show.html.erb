@@ -1,0 +1,30 @@
+<div class="user-profile">
+  <div class="profile-header" style="border: 1px solid #ccc; padding: 20px; margin-bottom: 20px;">
+    <%= gravatar_image_tag(@user.email, size: 100, default: 'identicon') %>
+    <h1><%= @user.name || @user.email %></h1>
+    <p><%= @user.email %></p>
+    <p>Joined <%= @user.created_at.strftime("%B %Y") %></p>
+  </div>
+
+  <div class="user-posts">
+    <h2><%= @user.name || @user.email %>'s Posts</h2>
+
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <div class="post" style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px;">
+          <p><%= post.content %></p>
+          <small>Posted on <%= post.created_at.strftime("%B %d, %Y at %I:%M %p") %></small>
+          <div class="post-stats">
+            <span><%= post.likes.count %> likes</span>
+            <span><%= post.comments.count %> comments</span>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <p>No posts yet.</p>
+    <% end %>
+  </div>
+
+  <%= link_to "Back to Users", users_path %>
+  <%= link_to "Back to Posts", root_path %>
+</div>

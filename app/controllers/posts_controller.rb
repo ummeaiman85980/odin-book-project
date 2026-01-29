@@ -2,7 +2,14 @@ class PostsController < ApplicationController
   before_action :authenticate_user!, only: [:create, :destroy]
 
   def index
-    @posts = Post.includes(:user, :comments, :likes).order(created_at: :desc)
+    if user_signed_in?
+      following_ids = current_user.following.pluck(:id) + [current_user.id]
+      @posts = Post.includes(:user, :comments, :likes)
+                   .where(user_id: following_ids)
+                   .order(created_at: :desc)
+    else
+      @posts = Post.none
+    end
     @post = Post.new
   end
 

@@ -1,0 +1,26 @@
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+  <h1 style="color: #333; text-align: center;">Welcome to OdinBook!</h1>
+
+  <p>Hello <%= @user.name || @user.email %>,</p>
+
+  <p>Thank you for joining OdinBook! We're excited to have you as part of our community.</p>
+
+  <p>Here's what you can do on OdinBook:</p>
+  <ul>
+    <li>Create and share posts with your friends</li>
+    <li>Connect with other users by sending friend requests</li>
+    <li>Like and comment on posts</li>
+    <li>Build your social network</li>
+  </ul>
+
+  <p>Get started by <a href="<%= @url %>">visiting OdinBook</a> and exploring the platform!</p>
+
+  <p>Happy posting,<br>
+  The OdinBook Team</p>
+
+  <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+
+  <p style="font-size: 12px; color: #666;">
+    If you didn't create an account on OdinBook, please ignore this email.
+  </p>
+</div>
